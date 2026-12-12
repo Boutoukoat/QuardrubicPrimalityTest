@@ -41,6 +41,8 @@ int myinput (char *buf, int buflen)
 "*" { return MUL; }
 "/" { return DIV; }
 "^" { return EXP; }
+"!" { return FACT; }
+"#" { return PRIM; }
 "(" { return OPEN_B; }
 ")" { return CLOSE_B; }
 (("0X"|"0x")[0-9a-fA-F]+)|("0")|([1-9][0-9]*)|("0"[0-7]+)|(("0B"|"0b")[0-1]+)  { gmp_exprlval.str = yytext; return NUMBER; /* hexadecimal, decimal, octal and binary */ }

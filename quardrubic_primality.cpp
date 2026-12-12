@@ -1601,7 +1601,7 @@ bool mpz_quardrubic_primality(mpz_t n, bool verbose)
         a += 2;
         if (verbose)
         {
-            printf("try a = %lu\n", a);
+            printf("Try a = %lu\n", a);
         }
         mpz_set_ui(tmp, 1 + 4 * a);
         int j = mpz_kronecker(tmp, n);
@@ -1651,8 +1651,7 @@ bool mpz_quardrubic_primality(mpz_t n, bool verbose)
         // Check (1*x+0)^n mod (x^2-x-a) == -x+1  mod n
         //
 
-        uint64_t bits_a = 64 - __builtin_clzll(a); // rounded-up log2
-        struct mod_precompute_t *p = mpz_mod_precompute(n, bits_a, verbose);
+        struct mod_precompute_t *p = mpz_mod_precompute(n, verbose);
         mpz_t bs, bt, s2, t2, st2;
         mpz_inits(bs, bt, s2, t2, st2, 0);
 
@@ -1720,7 +1719,6 @@ bool mpz_quardrubic_primality(mpz_t n, bool verbose)
                     mpz_sub(bt, st2, t2);
                     mpz_sub(bt, bt, s2);
                     mpz_sub(bt, bt, tmp);
-                    mpz_mod_positive_reduce(bt, tmp, p);
                 }
             }
             else
@@ -1735,6 +1733,9 @@ bool mpz_quardrubic_primality(mpz_t n, bool verbose)
             mpz_mod_fast_reduce(bs, tmp, p);
             mpz_mod_fast_reduce(bt, tmp, p);
         }
+
+        mpz_mod_positive_reduce(bs, tmp, p);
+        mpz_mod_positive_reduce(bt, tmp, p);
 
         mpz_mod_from_montg(bs, tmp, p);
         mpz_mod_from_montg(bt, tmp, p);
@@ -1880,7 +1881,7 @@ void quardrubic_primality_self_test(void)
         p = mpz_mod_precompute(ma);
         assert(p->special_case == true);
         assert(p->montg == true);
-        assert(p->proth == true);
+        assert(p->prothp == true);
         assert(p->n2 == 64);
         assert(p->n == 128);
         mpz_set_ui(ma, 0xabcdef01abcdef01ull);

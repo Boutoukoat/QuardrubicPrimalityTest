@@ -1392,6 +1392,10 @@ static void mpz_exponentiate(mpz_t s, mpz_t t, mpz_t u, mpz_t e, uint64_t a, mod
         mpz_mod_fast_reduce(u, tmp, p);
     }
 
+    mpz_mod_positive_reduce(s, tmp, p);
+    mpz_mod_positive_reduce(t, tmp, p);
+    mpz_mod_positive_reduce(u, tmp, p);
+
     mpz_mod_from_montg(s, tmp, p);
     mpz_mod_from_montg(t, tmp, p);
     mpz_mod_from_montg(u, tmp, p);
@@ -1652,8 +1656,8 @@ bool mpz_quardrubic_primality(mpz_t n, bool verbose)
         //
 
         struct mod_precompute_t *p = mpz_mod_precompute(n, verbose);
-        mpz_t bs, bt, s2, t2, st2;
-        mpz_inits(bs, bt, s2, t2, st2, 0);
+        mpz_t bs, bt, s2, t2, st2, tia;
+        mpz_inits(bs, bt, s2, t2, st2, tia, 0);
 
         // square, multiply and divide operations
         //
@@ -1683,7 +1687,6 @@ bool mpz_quardrubic_primality(mpz_t n, bool verbose)
         mpz_set_ui(bs, 1);
         mpz_set_ui(bt, 0);
         mpz_mod_to_montg(bs, p);
-        // mpz_mod_to_montg(bt, p);
 
         // (TODO) unroll the 3 first bits
 
@@ -1712,13 +1715,14 @@ bool mpz_quardrubic_primality(mpz_t n, bool verbose)
                 {
                     // divide (bs * x + bt)^2 by x mod(x^2 -x -a)
                     //
-                    // tmp = t2*ia
-                    // s2 + tmp, st2 - s2 - t2 - tmp
-                    mpz_mul(tmp, t2, ia);
-                    mpz_add(bs, tmp, s2);
+                    // tia = t2*ia
+                    // s2 + tia, st2 - s2 - t2 - tia
+                    mpz_mul(tia, t2, ia);
+                    mpz_mod_oversized_reduce(tia, tmp, p);
+                    mpz_add(bs, tia, s2);
                     mpz_sub(bt, st2, t2);
                     mpz_sub(bt, bt, s2);
-                    mpz_sub(bt, bt, tmp);
+                    mpz_sub(bt, bt, tia);
                 }
             }
             else
@@ -1748,7 +1752,7 @@ bool mpz_quardrubic_primality(mpz_t n, bool verbose)
         res = (mpz_cmp(tmp, n) == 0 && mpz_cmp_ui(bt, 1) == 0);
 
         mpz_clears(n1, n3, ia, 0);
-        mpz_clears(bs, bt, s2, t2, st2, 0);
+        mpz_clears(bs, bt, s2, t2, st2, tia, 0);
         mpz_mod_uncompute(p);
         goto done;
     }

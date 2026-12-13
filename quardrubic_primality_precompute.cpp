@@ -377,22 +377,20 @@ void mpz_mod_fast_reduce(mpz_t r, mpz_t tmp, struct mod_precompute_t *p)
 {
     if (p->special_case)
     {
+        // reduce the number to approx 2*n bits
+        while (mpz_sizeinbase(r, 2) > p->n32 + p->n2 + 2)
+        {
+            // (p->x_hi * a) << n/2 + p->x_lo
+            mpz_div_2exp(p->x_hi, r, p->n32 + p->n2);
+            mpz_mod_2exp(p->x_lo, r, p->n32 + p->n2);
+            mpz_mul(tmp, p->x_hi, p->m32);
+            mpz_mul_2exp(p->x_hi, tmp, p->n2);
+            mpz_add(r, p->x_hi, p->x_lo);
+        }
+
         // special reduction for modulus = a * 2^n + 1
         if (p->prothp)
         {
-            // reduce the number to approx 2*n bits (Barrett reduction)
-            if (mpz_sizeinbase(r, 2) > 2 * p->n + 2)
-            {
-                mpz_div_2exp(p->x_hi, r, p->n32);
-                if (mpz_sgn(p->x_hi) != 0)
-                {
-                    // p->x_hi * a + p->x_lo
-                    mpz_mod_2exp(p->x_lo, r, p->n32);
-                    mpz_mul(tmp, p->x_hi, p->m32);
-                    mpz_add(r, tmp, p->x_lo);
-                }
-            }
-
             // reduce the number to approx n bits (Montgomery reduction)
             mpz_div_2exp(p->x_hi, r, p->s);
             mpz_mod_2exp(p->x_lo, r, p->s);
@@ -407,19 +405,6 @@ void mpz_mod_fast_reduce(mpz_t r, mpz_t tmp, struct mod_precompute_t *p)
         // special reduction for modulus = a * 2^n - 1
         else if (p->prothm)
         {
-            // reduce the number to approx 2*n bits (Barrett reduction)
-            if (mpz_sizeinbase(r, 2) > 2 * p->n + 2)
-            {
-                mpz_div_2exp(p->x_hi, r, p->n32);
-                if (mpz_sgn(p->x_hi) != 0)
-                {
-                    // p->x_hi * a + p->x_lo
-                    mpz_mod_2exp(p->x_lo, r, p->n32);
-                    mpz_mul(tmp, p->x_hi, p->m32);
-                    mpz_add(r, tmp, p->x_lo);
-                }
-            }
-
             // reduce the number to approx n bits (Montgomery reduction)
             mpz_div_2exp(p->x_hi, r, p->s);
             mpz_mod_2exp(p->x_lo, r, p->s);
@@ -489,19 +474,11 @@ void mpz_mod_fast_reduce(mpz_t r, mpz_t tmp, struct mod_precompute_t *p)
     }
     else
     {
-        // reduce the number to approx 2*n bits
-        while (mpz_sizeinbase(r, 2) > p->n32 + p->n2 + 2)
-        {
-            // (p->x_hi * a) << n/2 + p->x_lo
-            mpz_div_2exp(p->x_hi, r, p->n32 + p->n2);
-            mpz_mod_2exp(p->x_lo, r, p->n32 + p->n2);
-            mpz_mul(tmp, p->x_hi, p->m32);
-            mpz_mul_2exp(p->x_hi, tmp, p->n2);
-            mpz_add(r, p->x_hi, p->x_lo);
-        }
+        // barrett reduction does not like negative numbers
+        mpz_mod_positive_reduce(r, tmp, p);
 
         // reduce the number to approx 3*n/2 bits
-        if (mpz_sizeinbase(r, 2) > p->n32 + 2)
+        while (mpz_sizeinbase(r, 2) > p->n32 + 2)
         {
             // p->x_hi * a + p->x_lo
             mpz_div_2exp(p->x_hi, r, p->n32);
@@ -523,6 +500,20 @@ void mpz_mod_fast_reduce(mpz_t r, mpz_t tmp, struct mod_precompute_t *p)
             mpz_sub(r, r, p->m);
         }
     }
+}
+
+void mpz_mod_oversized_reduce(mpz_t r, mpz_t tmp, struct mod_precompute_t *p)
+{
+        // reduce the number to approx 2*n bits
+        while (mpz_sizeinbase(r, 2) > p->n32 + p->n2 + 2)
+        {
+            // (p->x_hi * a) << n/2 + p->x_lo
+            mpz_div_2exp(p->x_hi, r, p->n32 + p->n2);
+            mpz_mod_2exp(p->x_lo, r, p->n32 + p->n2);
+            mpz_mul(tmp, p->x_hi, p->m32);
+            mpz_mul_2exp(p->x_hi, tmp, p->n2);
+            mpz_add(r, p->x_hi, p->x_lo);
+        }
 }
 
 void mpz_mod_positive_reduce(mpz_t r, mpz_t tmp, struct mod_precompute_t *p)

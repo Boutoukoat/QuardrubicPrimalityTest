@@ -41,6 +41,7 @@ struct mod_precompute_t *mpz_mod_precompute(mpz_t n, bool verbose = false);
 void mpz_mod_uncompute(mod_precompute_t *p);
 void mpz_mod_fast_reduce(mpz_t r, mpz_t tmp, struct mod_precompute_t *p);
 void mpz_mod_positive_reduce(mpz_t r, mpz_t tmp, struct mod_precompute_t *p);
+void mpz_mod_oversized_reduce(mpz_t r, mpz_t tmp, struct mod_precompute_t *p);
 void mpz_mod_div2(mpz_t r, struct mod_precompute_t *p);
 void mpz_mod_to_montg(mpz_t v, struct mod_precompute_t *p);
 void mpz_mod_from_montg(mpz_t v, mpz_t tmp, struct mod_precompute_t *p);

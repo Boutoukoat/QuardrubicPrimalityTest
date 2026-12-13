@@ -1,6 +1,6 @@
 
-GGG = clang++ -O3 -Wall -march=native -fomit-frame-pointer
 GGG = g++ -O3 -Wall -march=native -fomit-frame-pointer -fexpensive-optimizations
+# GGG = clang++ -O3 -Wall -march=native -fomit-frame-pointer
 
 OBJ = quardrubic_primality_main.o \
       quardrubic_primality.o \

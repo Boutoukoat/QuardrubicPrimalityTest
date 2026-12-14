@@ -241,7 +241,9 @@ struct mod_precompute_t *mpz_mod_precompute(mpz_t n, bool verbose)
             mpz_mod_2exp(p->mb, n, s);
             mpz_div_2exp(p->ma, n, s);
             // verify log2(a * b^2) < s      (quick approximation)
-            if (mpz_sizeinbase(p->ma, 2) + 2 * mpz_sizeinbase(p->mb, 2) < s)
+	    uint64_t size_a = mpz_sizeinbase(p->ma, 2);
+            uint64_t size_b = mpz_sizeinbase(p->mb, 2);
+            if (size_a > 1 && size_b > 1 && size_a + 2 * size_b < s)
             {
                 mpz_mul(tmp, p->mb, p->mb);
                 mpz_mul(p->inv, tmp, p->ma);
@@ -284,7 +286,9 @@ struct mod_precompute_t *mpz_mod_precompute(mpz_t n, bool verbose)
             mpz_div_2exp(p->ma, n, s);
             mpz_add_ui(p->ma, p->ma, 1);
             // verify log2(a * b^2) < s      (quick approximation)
-            if (mpz_sizeinbase(p->ma, 2) + 2 * mpz_sizeinbase(p->mb, 2) < s)
+	    uint64_t size_a = mpz_sizeinbase(p->ma, 2);
+            uint64_t size_b = mpz_sizeinbase(p->mb, 2);
+            if (size_a > 1 && size_b > 1 && size_a + 2 * size_b < s)
             {
                 mpz_mul(tmp, p->mb, p->mb);
                 mpz_mul(p->inv, tmp, p->ma);

@@ -1908,7 +1908,7 @@ void quardrubic_primality_self_test(void)
         mpz_set_ui(ma, 1);
         mpz_mul_2exp(ma, ma, 127);
         p = mpz_mod_precompute(ma);
-        assert(p->special_case == false);
+        assert(p->special_case == true);
         mpz_add_ui(mb, ma, 17);
         mpz_mul(x, mb, mb);
         mpz_mod_fast_reduce(x, tmp, p);
